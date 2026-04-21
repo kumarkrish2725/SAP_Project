@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P2P Capstone — SAP MM | Krish Kumar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0c10; --surface: #111318; --border: #1e2330;
+      --accent: #00e5ff; --accent2: #7b61ff;
+      --success: #00c97a; --warning: #f59e0b; --error: #ef4444;
+      --text: #e8eaf0; --muted: #8b95a8; --card: #13161e;
+      --input-bg: #0d1018; --focus: #00e5ff;
+      --font-base: 16px; --font-sm: 14px; --font-xs: 12px; --radius: 6px;
+    }
+    [data-theme="light"] {
+      --bg: #f4f6fa; --surface: #fff; --border: #d1d8e8;
+      --accent: #0077cc; --accent2: #6b48ff;
+      --success: #0a9e5c; --warning: #b45309; --error: #dc2626;
+      --text: #111827; --muted: #5b6b85; --card: #fff; --input-bg: #f0f4fb;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; font-size: var(--font-base); line-height: 1.6; overflow-x: hidden; transition: background 0.25s, color 0.25s; }
+    .skip-link { position: absolute; top: -100px; left: 16px; background: var(--accent); color: #000; padding: 10px 18px; border-radius: var(--radius); font-weight: 700; font-size: var(--font-sm); text-decoration: none; z-index: 9999; transition: top 0.2s; }
+    .skip-link:focus { top: 16px; }
+    body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(0,229,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.025) 1px,transparent 1px); background-size: 48px 48px; pointer-events: none; z-index: 0; }
+    [data-theme="light"] body::before { background-image: linear-gradient(rgba(0,100,200,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,100,200,0.04) 1px,transparent 1px); }
+    nav { position: sticky; top: 0; z-index: 100; background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 6vw; display: flex; align-items: center; justify-content: space-between; height: 56px; backdrop-filter: blur(8px); }
+    .nav-brand { font-family: 'IBM Plex Mono', monospace; font-size: var(--font-xs); color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; }
+    .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
+    .nav-links a { font-size: var(--font-xs); font-family: 'IBM Plex Mono', monospace; color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 4px; letter-spacing: 0.05em; transition: color 0.15s, background 0.15s; }
+    .nav-links a:hover, .nav-links a:focus { color: var(--text); background: var(--border); outline: none; }
+    .nav-links a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .theme-btn { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; cursor: pointer; font-size: var(--font-xs); color: var(--muted); font-family: 'IBM Plex Mono', monospace; transition: border-color 0.2s, color 0.2s; margin-left: 12px; }
+    .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .theme-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .hero { position: relative; z-index: 1; min-height: 92vh; display: flex; flex-direction: column; justify-content: center; padding: 80px 6vw 64px; border-bottom: 1px solid var(--border); }
+    .tag { display: inline-flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: var(--font-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); border: 1px solid rgba(0,229,255,0.3); padding: 6px 14px; border-radius: 3px; margin-bottom: 32px; width: fit-content; }
+    .tag::before { content: ''; width: 7px; height: 7px; background: var(--accent); border-radius: 50%; animation: blink 1.4s infinite; }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0.2} }
+    h1 { font-weight: 800; font-size: clamp(40px,7vw,90px); line-height: 0.95; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h1 .accent { color: var(--accent); }
+    h1 .dim { color: var(--muted); font-weight: 400; }
+    .subtitle { font-family: 'IBM Plex Mono', monospace; font-size: var(--font-sm); color: var(--muted); margin-top: 24px; line-height: 1.8; }
+    .subtitle b { color: var(--text); }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 36px; margin-top: 56px; }
+    .hero-stat .num { display: block; font-size: 30px; font-weight: 800; color: var(--accent); font-family: 'IBM Plex Mono', monospace; line-height: 1; }
+    .hero-stat .lbl { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 4px; display: block; }
+    .hero-cta { display: inline-flex; align-items: center; gap: 8px; margin-top: 48px; background: var(--accent); color: #000; font-weight: 700; font-size: var(--font-sm); padding: 13px 28px; border-radius: var(--radius); text-decoration: none; border: none; cursor: pointer; transition: opacity 0.15s, transform 0.15s; }
+    .hero-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+    .hero-cta:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    section { position: relative; z-index: 1; padding: 80px 6vw; border-bottom: 1px solid var(--border); }
+    .section-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+    h2 { font-size: clamp(22px,3vw,38px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 40px; }
+    .steps { display: grid; gap: 3px; }
+    .step { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; position: relative; overflow: hidden; transition: border-color 0.18s, background 0.18s; }
+    .step::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); transform: scaleY(0); transform-origin: bottom; transition: transform 0.22s; }
+    .step:hover { border-color: rgba(0,229,255,0.35); }
+    .step:hover::before, .step.active::before { transform: scaleY(1); }
+    .step.active { border-color: rgba(0,229,255,0.45); }
+    .step-header { display: grid; grid-template-columns: 44px minmax(100px,140px) 1fr auto 32px; align-items: center; gap: 20px; padding: 18px 20px; }
+    .step-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .step-tcode { font-family: 'IBM Plex Mono', monospace; font-size: var(--font-xs); color: var(--accent); background: rgba(0,229,255,0.07); padding: 4px 10px; border-radius: 3px; border: 1px solid rgba(0,229,255,0.18); white-space: nowrap; width: fit-content; }
+    .step-name { font-size: var(--font-base); font-weight: 600; }
+    .step-module { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.08em; white-space: nowrap; }
+    .step-chevron { font-size: 10px; color: var(--muted); transition: transform 0.2s; user-select: none; }
+    .step.active .step-chevron { transform: rotate(180deg); }
+    .step-body { display: none; padding: 0 20px 20px; border-top: 1px solid var(--border); margin: 0 20px; }
+    .step.active .step-body { display: block; }
+    .step-desc { font-size: var(--font-sm); color: var(--muted); line-height: 1.75; padding: 16px 0 12px; }
+    .step-output { display: inline-flex; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', monospace; font-size: var(--font-xs); color: var(--success); background: rgba(0,201,122,0.08); border: 1px solid rgba(0,201,122,0.25); padding: 7px 14px; border-radius: 4px; }
+    .sim-wrapper { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .sim-tabs { display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+    .sim-tabs::-webkit-scrollbar { display: none; }
+    .sim-tab { flex-shrink: 0; padding: 14px 20px; font-size: var(--font-xs); font-family: 'IBM Plex Mono', monospace; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s; white-space: nowrap; }
+    .sim-tab:hover { color: var(--text); }
+    .sim-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .sim-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+    .sim-tab.done::after { content: ' ✓'; color: var(--success); }
+    .sim-panels { padding: 28px 28px 32px; }
+    .sim-panel { display: none; }
+    .sim-panel.active { display: block; }
+    .sim-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .sim-subtitle { font-size: var(--font-sm); color: var(--muted); margin-bottom: 28px; font-family: 'IBM Plex Mono', monospace; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-field.full { grid-column: 1 / -1; }
+    label { font-size: var(--font-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    label .required { color: var(--error); margin-left: 2px; }
+    input, select, textarea { background: var(--input-bg); border: 1px solid var(--border); border-radius: 4px; color: var(--text); font-size: var(--font-sm); font-family: 'IBM Plex Mono', monospace; padding: 10px 14px; transition: border-color 0.15s, box-shadow 0.15s; width: 100%; -webkit-appearance: none; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px rgba(0,229,255,0.15); }
+    input[readonly] { opacity: 0.6; cursor: default; }
+    .field-hint { font-size: 11px; color: var(--muted); }
+    select option { background: var(--surface); }
+    .calc-box { background: var(--input-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 24px; }
+    .calc-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: var(--font-sm); }
+    .calc-row.total { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 12px; font-weight: 700; font-size: var(--font-base); color: var(--accent); }
+    .calc-label { color: var(--muted); }
+    .calc-val { font-family: 'IBM Plex Mono', monospace; }
+    .match-table { width: 100%; border-collapse: collapse; font-family: 'IBM Plex Mono', monospace; font-size: var(--font-xs); margin-bottom: 20px; }
+    .match-table th { text-align: left; padding: 10px 14px; background: var(--input-bg); border: 1px solid var(--border); color: var(--muted); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+    .match-table td { padding: 11px 14px; border: 1px solid var(--border); }
+    .match-ok { color: var(--success); font-weight: 700; }
+    .match-fail { color: var(--error); font-weight: 700; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 24px; border-radius: var(--radius); font-size: var(--font-sm); font-weight: 700; font-family: 'Syne', sans-serif; cursor: pointer; border: none; transition: opacity 0.15s, transform 0.12s; text-decoration: none; }
+    .btn:active { transform: scale(0.98); }
+    .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .btn-primary { background: var(--accent); color: #000; }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .btn-secondary:hover { background: rgba(0,229,255,0.08); }
+    .btn-ghost { background: var(--input-bg); color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+    .result-banner { display: none; align-items: flex-start; gap: 12px; padding: 16px 18px; border-radius: var(--radius); margin-top: 16px; font-size: var(--font-sm); line-height: 1.6; border: 1px solid; }
+    .result-banner.show { display: flex; }
+    .result-banner.success { background: rgba(0,201,122,0.08); border-color: rgba(0,201,122,0.28); }
+    .result-banner.error { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.28); }
+    .result-banner.warning { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.28); }
+    .result-banner .icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+    .vendor-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 12px; margin-bottom: 20px; }
+    .vendor-card { background: var(--input-bg); border: 2px solid var(--border); border-radius: var(--radius); padding: 16px; cursor: pointer; transition: border-color 0.15s; position: relative; }
+    .vendor-card:hover { border-color: var(--muted); }
+    .vendor-card.selected { border-color: var(--success); }
+    .vendor-card.selected::after { content: '✓ Selected'; position: absolute; top: 10px; right: 12px; font-size: 10px; font-family: 'IBM Plex Mono', monospace; color: var(--success); font-weight: 600; }
+    .vendor-name { font-weight: 700; font-size: var(--font-sm); margin-bottom: 10px; }
+    .vendor-detail { font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--muted); margin-bottom: 4px; }
+    .vendor-price { font-size: 18px; font-weight: 800; margin-top: 8px; }
+    .vendor-badge { display: inline-block; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; margin-top: 6px; font-weight: 700; }
+    .badge-best { background: rgba(0,201,122,0.12); color: var(--success); border: 1px solid rgba(0,201,122,0.28); }
+    .badge-high { background: rgba(239,68,68,0.1); color: var(--error); border: 1px solid rgba(239,68,68,0.22); }
+    .badge-mid { background: rgba(245,158,11,0.1); color: var(--warning); border: 1px solid rgba(245,158,11,0.22); }
+    .progress-bar-wrap { background: var(--border); border-radius: 99px; height: 4px; margin-bottom: 28px; overflow: hidden; }
+    .progress-bar { height: 4px; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; }
+    .doc-chain { display: flex; align-items: center; flex-wrap: nowrap; overflow-x: auto; padding: 20px 0; }
+    .doc-node { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+    .doc-box { padding: 10px 15px; border: 1px solid rgba(0,229,255,0.28); border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--accent); background: rgba(0,229,255,0.05); text-align: center; white-space: nowrap; }
+    .doc-label { font-size: 10px; color: var(--muted); letter-spacing: 0.06em; }
+    .doc-arrow { color: var(--border); font-size: 18px; padding: 0 6px; margin-bottom: 20px; flex-shrink: 0; }
+    .entry-table { width: 100%; border-collapse: collapse; font-family: 'IBM Plex Mono', monospace; font-size: var(--font-xs); margin-top: 16px; }
+    .entry-table th { text-align: left; padding: 10px 16px; background: var(--input-bg); border: 1px solid var(--border); color: var(--muted); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+    .entry-table td { padding: 11px 16px; border: 1px solid var(--border); }
+    .entry-table tr:hover td { background: rgba(0,229,255,0.03); }
+    .dr { color: #f87171; font-weight: 700; }
+    .cr { color: var(--success); font-weight: 700; }
+    .features { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 3px; }
+    .feature { padding: 26px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); transition: border-color 0.18s; }
+    .feature:hover { border-color: rgba(123,97,255,0.45); }
+    .feature-icon { font-size: 22px; margin-bottom: 14px; }
+    .feature h3 { font-size: var(--font-sm); font-weight: 700; margin-bottom: 8px; }
+    .feature p { font-size: var(--font-sm); color: var(--muted); line-height: 1.65; }
+    .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px,1fr)); gap: 10px; }
+    .tech-item { padding: 15px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 4px; }
+    .tech-item .tname { font-size: var(--font-sm); font-weight: 700; display: block; margin-bottom: 4px; }
+    .tech-item .tpurpose { font-size: 11px; color: var(--muted); }
+    .future-list { display: grid; gap: 10px; }
+    .future-item { display: flex; gap: 18px; align-items: flex-start; padding: 18px 22px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+    .fi-num { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--accent2); background: rgba(123,97,255,0.1); border: 1px solid rgba(123,97,255,0.22); padding: 4px 8px; border-radius: 3px; white-space: nowrap; margin-top: 2px; }
+    .future-item h4 { font-size: var(--font-sm); font-weight: 700; margin-bottom: 5px; }
+    .future-item p { font-size: var(--font-sm); color: var(--muted); line-height: 1.6; }
+    footer { position: relative; z-index: 1; padding: 36px 6vw; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    footer .left { font-size: var(--font-sm); color: var(--muted); }
+    footer .left b { color: var(--text); }
+    .badge { font-family: 'IBM Plex Mono', monospace; font-size: 10px; padding: 5px 11px; border-radius: 3px; border: 1px solid var(--border); color: var(--muted); letter-spacing: 0.1em; }
+    .warn-box { display: none; padding: 12px 16px; border-radius: var(--radius); background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.28); color: var(--warning); font-size: var(--font-sm); margin-bottom: 16px; }
+    code { font-family: 'IBM Plex Mono', monospace; font-size: 0.9em; color: var(--accent); }
+    #live-region { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      .step-header { grid-template-columns: 36px 1fr auto; }
+      .step-tcode, .step-module { display: none; }
+      nav .nav-links { display: none; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="live-region" aria-live="polite" aria-atomic="true"></div>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <nav aria-label="Main navigation">
+    <span class="nav-brand" aria-label="P2P SAP MM Capstone">P2P · SAP MM</span>
+    <ul class="nav-links" role="list">
+      <li><a href="#process">Process</a></li>
+      <li><a href="#simulator">Simulator</a></li>
+      <li><a href="#integration">Integration</a></li>
+      <li><a href="#features">Features</a></li>
+    </ul>
+    <button class="theme-btn" id="themeToggle" aria-label="Switch to light theme" aria-pressed="false">
+      <span aria-hidden="true">☀️</span>
+      <span id="themeLabel">Light</span>
+    </button>
+  </nav>
+
+  <header class="hero" id="main-content">
+    <div class="tag" aria-hidden="true">SAP MM · S/4HANA · Capstone 2025–26</div>
+    <h1>
+      <span class="dim">P2P</span><br>
+      <span class="accent">Procure</span><br>
+      to Pay
+    </h1>
+    <p class="subtitle">
+      <b>TechNova Electronics Pvt. Ltd.</b> — Complete SAP MM Implementation<br>
+      Krish Kumar &nbsp;·&nbsp; Roll No. 2305705 &nbsp;·&nbsp; KIIT Deemed to be University
+    </p>
+    <div class="hero-meta" role="list" aria-label="Project statistics">
+      <div class="hero-stat" role="listitem"><span class="num" aria-label="6">6</span><span class="lbl">Process Steps</span></div>
+      <div class="hero-stat" role="listitem"><span class="num" aria-label="3">3</span><span class="lbl">SAP Modules</span></div>
+      <div class="hero-stat" role="listitem"><span class="num" aria-label="10.03 lakh rupees">₹10.03L</span><span class="lbl">Transaction Value</span></div>
+      <div class="hero-stat" role="listitem"><span class="num">100%</span><span class="lbl">System-Driven</span></div>
+    </div>
+    <a href="#simulator" class="hero-cta"><span aria-hidden="true">▶</span> Launch P2P Simulator</a>
+  </header>
+
+  <!-- PROCESS FLOW -->
+  <section id="process" aria-labelledby="process-h">
+    <div class="section-label" aria-hidden="true">01 — Process Flow</div>
+    <h2 id="process-h">Six Steps. One System.</h2>
+    <div class="steps" role="list" aria-label="P2P process steps">
+
+      <div class="step" role="listitem" tabindex="0" aria-expanded="false" onclick="toggleStep(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStep(this)}">
+        <div class="step-header"><span class="step-num" aria-hidden="true">01</span><span class="step-tcode">ME51N</span><span class="step-name">Purchase Requisition</span><span class="step-module">MM</span><span class="step-chevron" aria-hidden="true">▼</span></div>
+        <div class="step-body"><p class="step-desc">The IT department at TechNova needs <strong>100 units of MAT002 (Network Switch Pro)</strong>. Instead of sending an email, they raise a Purchase Requisition in SAP. The system confirms the material master, assigns it to Plant PL01 and Cost Centre CC-IT-01. Purchasing Group PG1 takes ownership.</p><div class="step-output">✓ PR Document: 1000100001</div></div>
+      </div>
+
+      <div class="step" role="listitem" tabindex="0" aria-expanded="false" onclick="toggleStep(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStep(this)}">
+        <div class="step-header"><span class="step-num" aria-hidden="true">02</span><span class="step-tcode">ME41 / ME49</span><span class="step-name">Request for Quotation</span><span class="step-module">MM</span><span class="step-chevron" aria-hidden="true">▼</span></div>
+        <div class="step-body"><p class="step-desc">RFQ sent to three vendors — V001, V002, V003. Quotes entered via ME47. Price comparison in ME49 identifies <strong>V001 (NetCore Supplies)</strong> as the winner: INR 8,500/unit and 7-day delivery.</p><div class="step-output">✓ V001 selected — best price and fastest delivery</div></div>
+      </div>
+
+      <div class="step" role="listitem" tabindex="0" aria-expanded="false" onclick="toggleStep(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStep(this)}">
+        <div class="step-header"><span class="step-num" aria-hidden="true">03</span><span class="step-tcode">ME21N</span><span class="step-name">Purchase Order</span><span class="step-module">MM</span><span class="step-chevron" aria-hidden="true">▼</span></div>
+        <div class="step-body"><p class="step-desc">PO raised from accepted RFQ. Base price INR 8,500/unit. <strong>18% GST auto-populates</strong> from Purchasing Info Record — no manual entry. Total INR 10,03,000 exceeds INR 5,00,000 → <strong>release strategy triggered</strong> for manager approval.</p><div class="step-output">✓ PO Document: 4500000001 (pending release)</div></div>
+      </div>
+
+      <div class="step" role="listitem" tabindex="0" aria-expanded="false" onclick="toggleStep(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStep(this)}">
+        <div class="step-header"><span class="step-num" aria-hidden="true">04</span><span class="step-tcode">MIGO</span><span class="step-name">Goods Receipt</span><span class="step-module">MM + FI</span><span class="step-chevron" aria-hidden="true">▼</span></div>
+        <div class="step-body"><p class="step-desc">NetCore Supplies delivers 100 switches. Warehouse posts GR via MIGO using <strong>Movement Type 101</strong>. Stock added to PL01/SL01. SAP automatically posts: DR Inventory ₹8,50,000 / CR GR/IR ₹8,50,000.</p><div class="step-output">✓ GR posted — stock updated, GR/IR liability created</div></div>
+      </div>
+
+      <div class="step" role="listitem" tabindex="0" aria-expanded="false" onclick="toggleStep(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStep(this)}">
+        <div class="step-header"><span class="step-num" aria-hidden="true">05</span><span class="step-tcode">MIRO</span><span class="step-name">Invoice Verification</span><span class="step-module">MM + FI</span><span class="step-chevron" aria-hidden="true">▼</span></div>
+        <div class="step-body"><p class="step-desc">Vendor sends invoice for INR 10,03,000. <strong>3-Way Match</strong> executed: PO ↔ GR ↔ Invoice. All quantities and prices match → invoice posted. Input GST split to correct G/L. Vendor payable created in FI-AP.</p><div class="step-output">✓ Invoice posted — payable INR 10,03,000 created for V001</div></div>
+      </div>
+
+      <div class="step" role="listitem" tabindex="0" aria-expanded="false" onclick="toggleStep(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStep(this)}">
+        <div class="step-header"><span class="step-num" aria-hidden="true">06</span><span class="step-tcode">F-53</span><span class="step-name">Vendor Payment</span><span class="step-module">FI</span><span class="step-chevron" aria-hidden="true">▼</span></div>
+        <div class="step-body"><p class="step-desc">On Net 30 due date, finance runs F-53. Bank debited INR 10,03,000. Vendor open item cleared via F-44. Payable balance → zero. Payment advice sent to NetCore Supplies. <strong>P2P cycle complete.</strong></p><div class="step-output">✓ Payment posted — vendor account cleared, cycle closed</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIMULATOR -->
+  <section id="simulator" aria-labelledby="sim-h">
+    <div class="section-label" aria-hidden="true">02 — Interactive Simulator</div>
+    <h2 id="sim-h">Run the P2P Cycle</h2>
+    <p style="color:var(--muted);font-size:var(--font-sm);margin-bottom:28px;">Enter data for each transaction. The simulator validates inputs, auto-calculates GST, and runs the 3-way match — replicating SAP behaviour.</p>
+
+    <div class="sim-wrapper" role="region" aria-label="P2P transaction simulator">
+      <div class="sim-tabs" role="tablist" aria-label="Transaction steps">
+        <button class="sim-tab active" role="tab" aria-selected="true" aria-controls="panel-pr" id="tab-pr" onclick="switchTab('pr')">ME51N · PR</button>
+        <button class="sim-tab" role="tab" aria-selected="false" aria-controls="panel-rfq" id="tab-rfq" onclick="switchTab('rfq')">ME41 · RFQ</button>
+        <button class="sim-tab" role="tab" aria-selected="false" aria-controls="panel-po" id="tab-po" onclick="switchTab('po')">ME21N · PO</button>
+        <button class="sim-tab" role="tab" aria-selected="false" aria-controls="panel-gr" id="tab-gr" onclick="switchTab('gr')">MIGO · GR</button>
+        <button class="sim-tab" role="tab" aria-selected="false" aria-controls="panel-miro" id="tab-miro" onclick="switchTab('miro')">MIRO · Invoice</button>
+        <button class="sim-tab" role="tab" aria-selected="false" aria-controls="panel-pay" id="tab-pay" onclick="switchTab('pay')">F-53 · Payment</button>
+      </div>
+
+      <div class="sim-panels">
+
+        <!-- PR -->
+        <div class="sim-panel active" id="panel-pr" role="tabpanel" aria-labelledby="tab-pr">
+          <div class="progress-bar-wrap" aria-hidden="true"><div class="progress-bar" style="width:16.6%"></div></div>
+          <div class="sim-title">Step 1 — Purchase Requisition <code>ME51N</code></div>
+          <div class="sim-subtitle">Raise an internal material request</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="pr-material">Material Number <span class="required" aria-hidden="true">*</span></label>
+              <input id="pr-material" type="text" value="MAT002" aria-required="true" aria-describedby="pr-mat-h"/>
+              <span id="pr-mat-h" class="field-hint">e.g. MAT002 — Network Switch Pro</span>
+            </div>
+            <div class="form-field">
+              <label for="pr-qty">Quantity <span class="required" aria-hidden="true">*</span></label>
+              <input id="pr-qty" type="number" min="1" value="100" aria-required="true"/>
+            </div>
+            <div class="form-field">
+              <label for="pr-plant">Plant <span class="required" aria-hidden="true">*</span></label>
+              <select id="pr-plant" aria-required="true">
+                <option value="PL01" selected>PL01 — TechNova Main Plant</option>
+                <option value="PL02">PL02 — Secondary Plant</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="pr-sloc">Storage Location</label>
+              <select id="pr-sloc">
+                <option value="SL01" selected>SL01 — Main Warehouse</option>
+                <option value="SL02">SL02 — Secondary Store</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="pr-costctr">Cost Centre <span class="required" aria-hidden="true">*</span></label>
+              <input id="pr-costctr" type="text" value="CC-IT-01" aria-required="true" aria-describedby="pr-cc-h"/>
+              <span id="pr-cc-h" class="field-hint">Department cost centre for CO posting</span>
+            </div>
+            <div class="form-field">
+              <label for="pr-pgrp">Purchasing Group</label>
+              <select id="pr-pgrp"><option value="PG1" selected>PG1 — General Purchasing</option></select>
+            </div>
+            <div class="form-field">
+              <label for="pr-date">Required By Date <span class="required" aria-hidden="true">*</span></label>
+              <input id="pr-date" type="date" aria-required="true"/>
+            </div>
+            <div class="form-field full">
+              <label for="pr-desc">Short Text <span class="required" aria-hidden="true">*</span></label>
+              <input id="pr-desc" type="text" value="Network Switch Pro — IT Infrastructure" aria-required="true"/>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="submitPR()">Post PR (ME51N)</button>
+            <button class="btn btn-ghost" onclick="resetPanel('pr')">Reset</button>
+          </div>
+          <div id="pr-result" class="result-banner" role="alert" aria-live="assertive"></div>
+        </div>
+
+        <!-- RFQ -->
+        <div class="sim-panel" id="panel-rfq" role="tabpanel" aria-labelledby="tab-rfq">
+          <div class="progress-bar-wrap" aria-hidden="true"><div class="progress-bar" style="width:33.3%"></div></div>
+          <div class="sim-title">Step 2 — Request for Quotation <code>ME41 / ME49</code></div>
+          <div class="sim-subtitle">Compare vendor quotes and select the best offer</div>
+          <p style="font-size:var(--font-sm);color:var(--muted);margin-bottom:18px;">Three vendors have submitted quotes. Click or press Enter on a card to select them.</p>
+          <div class="vendor-cards" role="group" aria-label="Vendor quotes">
+            <div class="vendor-card" id="vc-v001" tabindex="0" role="button" aria-pressed="false" onclick="selectVendor('V001')" onkeydown="if(event.key==='Enter')selectVendor('V001')">
+              <div class="vendor-name">V001 — NetCore Supplies</div>
+              <div class="vendor-detail">📍 Mumbai, Maharashtra</div>
+              <div class="vendor-detail">🚚 Delivery: 7 days</div>
+              <div class="vendor-detail">💳 Terms: Net 30</div>
+              <div class="vendor-price">₹8,500 / unit</div>
+              <div><span class="vendor-badge badge-best">Best Price</span></div>
+            </div>
+            <div class="vendor-card" id="vc-v002" tabindex="0" role="button" aria-pressed="false" onclick="selectVendor('V002')" onkeydown="if(event.key==='Enter')selectVendor('V002')">
+              <div class="vendor-name">V002 — TechLink Corp</div>
+              <div class="vendor-detail">📍 Pune, Maharashtra</div>
+              <div class="vendor-detail">🚚 Delivery: 10 days</div>
+              <div class="vendor-detail">💳 Terms: Net 45</div>
+              <div class="vendor-price">₹8,750 / unit</div>
+              <div><span class="vendor-badge badge-mid">Mid Range</span></div>
+            </div>
+            <div class="vendor-card" id="vc-v003" tabindex="0" role="button" aria-pressed="false" onclick="selectVendor('V003')" onkeydown="if(event.key==='Enter')selectVendor('V003')">
+              <div class="vendor-name">V003 — GlobalNet Ltd</div>
+              <div class="vendor-detail">📍 Delhi, NCR</div>
+              <div class="vendor-detail">🚚 Delivery: 12 days</div>
+              <div class="vendor-detail">💳 Terms: Net 60</div>
+              <div class="vendor-price">₹9,000 / unit</div>
+              <div><span class="vendor-badge badge-high">Highest Price</span></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="submitRFQ()">Accept Quotation (ME49)</button>
+            <button class="btn btn-ghost" onclick="resetPanel('rfq')">Reset</button>
+          </div>
+          <div id="rfq-result" class="result-banner" role="alert" aria-live="assertive"></div>
+        </div>
+
+        <!-- PO -->
+        <div class="sim-panel" id="panel-po" role="tabpanel" aria-labelledby="tab-po">
+          <div class="progress-bar-wrap" aria-hidden="true"><div class="progress-bar" style="width:50%"></div></div>
+          <div class="sim-title">Step 3 — Purchase Order <code>ME21N</code></div>
+          <div class="sim-subtitle">Auto-populated from accepted RFQ</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="po-vendor">Vendor</label>
+              <input id="po-vendor" value="V001 — NetCore Supplies" readonly aria-readonly="true" aria-describedby="po-v-h"/>
+              <span id="po-v-h" class="field-hint">Populated from accepted quotation</span>
+            </div>
+            <div class="form-field">
+              <label for="po-material">Material</label>
+              <input id="po-material" value="MAT002" readonly aria-readonly="true"/>
+            </div>
+            <div class="form-field">
+              <label for="po-qty">Quantity <span class="required" aria-hidden="true">*</span></label>
+              <input id="po-qty" type="number" min="1" value="100" aria-required="true" oninput="calcPO()"/>
+            </div>
+            <div class="form-field">
+              <label for="po-price">Net Price / Unit (₹) <span class="required" aria-hidden="true">*</span></label>
+              <input id="po-price" type="number" value="8500" aria-required="true" oninput="calcPO()" aria-describedby="po-p-h"/>
+              <span id="po-p-h" class="field-hint">From Purchasing Info Record</span>
+            </div>
+            <div class="form-field">
+              <label for="po-gst">GST Rate (%)</label>
+              <input id="po-gst" type="number" value="18" readonly aria-readonly="true" aria-describedby="po-g-h"/>
+              <span id="po-g-h" class="field-hint">Auto-applied via MWST / TAXIN</span>
+            </div>
+            <div class="form-field">
+              <label for="po-terms">Payment Terms</label>
+              <select id="po-terms">
+                <option value="NT30" selected>NT30 — Net 30 Days</option>
+                <option value="NT45">NT45 — Net 45 Days</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="po-deldate">Delivery Date <span class="required" aria-hidden="true">*</span></label>
+              <input id="po-deldate" type="date" aria-required="true"/>
+            </div>
+            <div class="form-field">
+              <label for="po-porg">Purchasing Org</label>
+              <input id="po-porg" value="PO01 — TechNova Purchasing" readonly aria-readonly="true"/>
+            </div>
+          </div>
+          <div class="calc-box" aria-label="PO value calculator">
+            <div class="calc-row"><span class="calc-label">Base Value (<span id="po-qty-d">100</span> × ₹<span id="po-price-d">8,500</span>)</span><span class="calc-val" id="po-base">₹8,50,000</span></div>
+            <div class="calc-row"><span class="calc-label">GST @ 18%</span><span class="calc-val" id="po-tax">₹1,53,000</span></div>
+            <div class="calc-row total"><span>Total PO Value</span><span id="po-total">₹10,03,000</span></div>
+          </div>
+          <div id="po-release-warn" class="warn-box" role="alert">⚠️ PO value exceeds ₹5,00,000 — <strong>Release Strategy activated.</strong> Manager approval required before PO can be sent to vendor.</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="submitPO()">Create PO (ME21N)</button>
+            <button class="btn btn-ghost" onclick="resetPanel('po')">Reset</button>
+          </div>
+          <div id="po-result" class="result-banner" role="alert" aria-live="assertive"></div>
+        </div>
+
+        <!-- GR -->
+        <div class="sim-panel" id="panel-gr" role="tabpanel" aria-labelledby="tab-gr">
+          <div class="progress-bar-wrap" aria-hidden="true"><div class="progress-bar" style="width:66.6%"></div></div>
+          <div class="sim-title">Step 4 — Goods Receipt <code>MIGO</code></div>
+          <div class="sim-subtitle">Post receipt against PO — Movement Type 101</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="gr-po">PO Reference</label>
+              <input id="gr-po" value="4500000001" readonly aria-readonly="true" aria-describedby="gr-po-h"/>
+              <span id="gr-po-h" class="field-hint">GR posted against this PO</span>
+            </div>
+            <div class="form-field">
+              <label for="gr-mvt">Movement Type</label>
+              <select id="gr-mvt" aria-describedby="gr-mvt-h">
+                <option value="101" selected>101 — GR for Purchase Order</option>
+                <option value="122">122 — Return to Vendor</option>
+              </select>
+              <span id="gr-mvt-h" class="field-hint">101 adds stock; 122 reverses</span>
+            </div>
+            <div class="form-field">
+              <label for="gr-qty">Received Quantity <span class="required" aria-hidden="true">*</span></label>
+              <input id="gr-qty" type="number" min="1" max="100" value="100" aria-required="true" aria-describedby="gr-qty-h" oninput="checkGRQty()"/>
+              <span id="gr-qty-h" class="field-hint">PO quantity: 100 EA</span>
+            </div>
+            <div class="form-field">
+              <label for="gr-plant">Plant</label>
+              <input id="gr-plant" value="PL01" readonly aria-readonly="true"/>
+            </div>
+            <div class="form-field">
+              <label for="gr-sloc">Storage Location</label>
+              <input id="gr-sloc" value="SL01" readonly aria-readonly="true"/>
+            </div>
+            <div class="form-field">
+              <label for="gr-deliv">Delivery Note No.</label>
+              <input id="gr-deliv" type="text" placeholder="DN-2026-004521"/>
+            </div>
+            <div class="form-field">
+              <label for="gr-date">Posting Date <span class="required" aria-hidden="true">*</span></label>
+              <input id="gr-date" type="date" aria-required="true"/>
+            </div>
+            <div class="form-field">
+              <label for="gr-qcheck">Quality Inspection</label>
+              <select id="gr-qcheck">
+                <option value="no">No inspection required</option>
+                <option value="yes">Trigger quality inspection</option>
+              </select>
+            </div>
+          </div>
+          <div id="gr-short-warn" class="warn-box" role="alert">⚠️ Quantity is less than PO. A <strong>partial goods receipt</strong> will be posted. Remaining quantity stays open on the PO.</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="submitGR()">Post GR (MIGO)</button>
+            <button class="btn btn-ghost" onclick="resetPanel('gr')">Reset</button>
+          </div>
+          <div id="gr-result" class="result-banner" role="alert" aria-live="assertive"></div>
+        </div>
+
+        <!-- MIRO -->
+        <div class="sim-panel" id="panel-miro" role="tabpanel" aria-labelledby="tab-miro">
+          <div class="progress-bar-wrap" aria-hidden="true"><div class="progress-bar" style="width:83.3%"></div></div>
+          <div class="sim-title">Step 5 — Invoice Verification <code>MIRO</code></div>
+          <div class="sim-subtitle">3-Way Match: PO ↔ Goods Receipt ↔ Vendor Invoice</div>
+          <p style="font-size:var(--font-sm);color:var(--muted);margin-bottom:20px;">Try entering a mismatched quantity or price to see the invoice get blocked.</p>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="miro-invno">Vendor Invoice No. <span class="required" aria-hidden="true">*</span></label>
+              <input id="miro-invno" type="text" placeholder="INV-2026-00421" aria-required="true"/>
+            </div>
+            <div class="form-field">
+              <label for="miro-invdate">Invoice Date <span class="required" aria-hidden="true">*</span></label>
+              <input id="miro-invdate" type="date" aria-required="true"/>
+            </div>
+            <div class="form-field">
+              <label for="miro-qty">Billed Quantity <span class="required" aria-hidden="true">*</span></label>
+              <input id="miro-qty" type="number" value="100" aria-required="true" oninput="runMatch()"/>
+            </div>
+            <div class="form-field">
+              <label for="miro-price">Billed Unit Price (₹) <span class="required" aria-hidden="true">*</span></label>
+              <input id="miro-price" type="number" value="8500" aria-required="true" oninput="runMatch()"/>
+            </div>
+            <div class="form-field">
+              <label for="miro-gst">GST Amount (₹)</label>
+              <input id="miro-gst" type="number" value="153000" readonly aria-readonly="true"/>
+            </div>
+            <div class="form-field">
+              <label for="miro-total">Invoice Total (₹)</label>
+              <input id="miro-total" type="number" value="1003000" readonly aria-readonly="true"/>
+            </div>
+          </div>
+          <h3 style="font-size:var(--font-sm);font-weight:700;margin-bottom:12px;" id="match-table-h">3-Way Match Result</h3>
+          <table class="match-table" aria-labelledby="match-table-h">
+            <thead><tr><th scope="col">Check</th><th scope="col">PO (Expected)</th><th scope="col">GR (Received)</th><th scope="col">Invoice (Billed)</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Quantity</th><td>100 EA</td><td id="match-gr-qty">100 EA</td><td id="match-inv-qty">100 EA</td><td id="match-qty-s" class="match-ok">✓ OK</td></tr>
+              <tr><th scope="row">Unit Price</th><td>₹8,500</td><td>—</td><td id="match-inv-price">₹8,500</td><td id="match-price-s" class="match-ok">✓ OK</td></tr>
+              <tr><th scope="row">GST Rate</th><td>18%</td><td>—</td><td>18%</td><td class="match-ok">✓ OK</td></tr>
+              <tr><th scope="row">Total Value</th><td>₹10,03,000</td><td>—</td><td id="match-inv-total">₹10,03,000</td><td id="match-total-s" class="match-ok">✓ OK</td></tr>
+            </tbody>
+          </table>
+          <div class="btn-row" style="margin-top:20px;">
+            <button class="btn btn-primary" onclick="submitMIRO()">Post Invoice (MIRO)</button>
+            <button class="btn btn-ghost" onclick="resetPanel('miro')">Reset</button>
+          </div>
+          <div id="miro-result" class="result-banner" role="alert" aria-live="assertive"></div>
+        </div>
+
+        <!-- PAYMENT -->
+        <div class="sim-panel" id="panel-pay" role="tabpanel" aria-labelledby="tab-pay">
+          <div class="progress-bar-wrap" aria-hidden="true"><div class="progress-bar" style="width:100%"></div></div>
+          <div class="sim-title">Step 6 — Vendor Payment <code>F-53</code></div>
+          <div class="sim-subtitle">Clear vendor open item and post outgoing payment</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="pay-vendor">Vendor Account</label>
+              <input id="pay-vendor" value="V001 — NetCore Supplies" readonly aria-readonly="true"/>
+            </div>
+            <div class="form-field">
+              <label for="pay-amount">Payment Amount (₹) <span class="required" aria-hidden="true">*</span></label>
+              <input id="pay-amount" type="number" value="1003000" aria-required="true" aria-describedby="pay-a-h" oninput="calcPayment()"/>
+              <span id="pay-a-h" class="field-hint">Open item: ₹10,03,000</span>
+            </div>
+            <div class="form-field">
+              <label for="pay-bank">Bank Account</label>
+              <select id="pay-bank">
+                <option>HDFC — TN01 Current Account</option>
+                <option>SBI — TN01 Main Account</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="pay-date">Posting Date <span class="required" aria-hidden="true">*</span></label>
+              <input id="pay-date" type="date" aria-required="true"/>
+            </div>
+            <div class="form-field">
+              <label for="pay-ref">Payment Reference</label>
+              <input id="pay-ref" type="text" placeholder="PAY-2026-00501"/>
+            </div>
+            <div class="form-field">
+              <label for="pay-mode">Payment Method</label>
+              <select id="pay-mode">
+                <option value="T">T — Bank Transfer (NEFT/RTGS)</option>
+                <option value="C">C — Cheque</option>
+              </select>
+            </div>
+          </div>
+          <div class="calc-box" aria-label="Payment summary">
+            <div class="calc-row"><span class="calc-label">Open Item (Vendor V001)</span><span class="calc-val">₹10,03,000</span></div>
+            <div class="calc-row"><span class="calc-label">Payment Amount</span><span class="calc-val" id="pay-amt-d">₹10,03,000</span></div>
+            <div class="calc-row total"><span>Balance After Payment</span><span id="pay-balance" style="color:var(--success)">₹0</span></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="submitPayment()">Post Payment (F-53)</button>
+            <button class="btn btn-ghost" onclick="resetPanel('pay')">Reset</button>
+          </div>
+          <div id="pay-result" class="result-banner" role="alert" aria-live="assertive"></div>
+          <div id="cycle-complete" style="display:none;margin-top:24px;padding:24px;border-radius:var(--radius);background:rgba(0,201,122,0.08);border:1px solid rgba(0,201,122,0.25);text-align:center;" role="alert">
+            <div style="font-size:36px;margin-bottom:8px;" aria-hidden="true">🎉</div>
+            <div style="font-size:18px;font-weight:800;color:var(--success);margin-bottom:6px;">P2P Cycle Complete!</div>
+            <div style="font-size:var(--font-sm);color:var(--muted);">All 6 steps posted. PR → RFQ → PO → GR → Invoice → Payment. Full audit trail created.</div>
+            <button class="btn btn-secondary" onclick="resetAll()" style="margin-top:16px;">Start New Cycle</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- AUDIT TRAIL -->
+  <section id="audit" aria-labelledby="audit-h">
+    <div class="section-label" aria-hidden="true">03 — Audit Trail</div>
+    <h2 id="audit-h">Every Document Linked</h2>
+    <div class="doc-chain" role="list" aria-label="Document chain">
+      <div class="doc-node" role="listitem"><div class="doc-box">PR<br>1000100001</div><div class="doc-label">ME51N</div></div>
+      <div class="doc-arrow" aria-hidden="true">→</div>
+      <div class="doc-node" role="listitem"><div class="doc-box">RFQ<br>V001 Win</div><div class="doc-label">ME41/ME49</div></div>
+      <div class="doc-arrow" aria-hidden="true">→</div>
+      <div class="doc-node" role="listitem"><div class="doc-box">PO<br>4500000001</div><div class="doc-label">ME21N</div></div>
+      <div class="doc-arrow" aria-hidden="true">→</div>
+      <div class="doc-node" role="listitem"><div class="doc-box">GR Doc<br>Mvt. 101</div><div class="doc-label">MIGO</div></div>
+      <div class="doc-arrow" aria-hidden="true">→</div>
+      <div class="doc-node" role="listitem"><div class="doc-box">Invoice<br>3-Way Match</div><div class="doc-label">MIRO</div></div>
+      <div class="doc-arrow" aria-hidden="true">→</div>
+      <div class="doc-node" role="listitem"><div class="doc-box">Payment<br>KZ Doc</div><div class="doc-label">F-53</div></div>
+    </div>
+    <p style="font-size:var(--font-sm);color:var(--muted);margin-top:12px;">Full history accessible via <code>ME2M</code> or <code>ME80FN</code> — trace from first PR to final payment on one screen.</p>
+  </section>
+
+  <!-- INTEGRATION -->
+  <section id="integration" aria-labelledby="int-h">
+    <div class="section-label" aria-hidden="true">04 — Integration</div>
+    <h2 id="int-h">Automatic FI Postings</h2>
+    <table class="entry-table" aria-label="Accounting entries by step">
+      <thead><tr><th scope="col">Step</th><th scope="col">Account</th><th scope="col">Dr / Cr</th><th scope="col">Amount (₹)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" rowspan="2" style="color:var(--muted)">Goods Receipt</th><td>Inventory (Stock Account)</td><td class="dr">DR</td><td>8,50,000</td></tr>
+        <tr><td>GR/IR Clearing Account</td><td class="cr">CR</td><td>8,50,000</td></tr>
+        <tr><th scope="row" rowspan="3" style="color:var(--muted)">Invoice (MIRO)</th><td>GR/IR Clearing Account</td><td class="dr">DR</td><td>8,50,000</td></tr>
+        <tr><td>Input GST Account</td><td class="dr">DR</td><td>1,53,000</td></tr>
+        <tr><td>Vendor Payable (V001)</td><td class="cr">CR</td><td>10,03,000</td></tr>
+        <tr><th scope="row" rowspan="2" style="color:var(--muted)">Payment (F-53)</th><td>Vendor Payable (V001)</td><td class="dr">DR</td><td>10,03,000</td></tr>
+        <tr><td>Bank Account</td><td class="cr">CR</td><td>10,03,000</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" aria-labelledby="feat-h">
+    <div class="section-label" aria-hidden="true">05 — Key Features</div>
+    <h2 id="feat-h">What Makes This Work</h2>
+    <div class="features">
+      <article class="feature"><div class="feature-icon" aria-hidden="true">🔒</div><h3>3-Way Match via MIRO</h3><p>SAP cross-checks PO, Goods Receipt, and vendor invoice before any payment. Mismatches beyond tolerance are auto-blocked.</p></article>
+      <article class="feature"><div class="feature-icon" aria-hidden="true">🧾</div><h3>Auto GST via Info Records</h3><p>Purchasing Info Records carry base price and 18% MWST condition. Tax auto-populates on every PO — no manual calculation.</p></article>
+      <article class="feature"><div class="feature-icon" aria-hidden="true">⚡</div><h3>MM + FI + CO Integration</h3><p>The moment stock moves or an invoice posts, inventory, payables, and cost centres update automatically in the background.</p></article>
+      <article class="feature"><div class="feature-icon" aria-hidden="true">✅</div><h3>Release Strategy</h3><p>POs above ₹5,00,000 are automatically blocked until a manager approves them — real governance built into the system.</p></article>
+      <article class="feature"><div class="feature-icon" aria-hidden="true">🔗</div><h3>End-to-End Audit Trail</h3><p>Every document from PR to payment is linked. Complete purchase history traceable in one screen via ME2M or ME80FN.</p></article>
+      <article class="feature"><div class="feature-icon" aria-hidden="true">🏗️</div><h3>Custom Org Structure</h3><p>Company Code TN01, Purchasing Org PO01, Group PG1, Plant PL01, and Storage Location SL01 — built from scratch.</p></article>
+    </div>
+  </section>
+
+  <!-- TECH STACK -->
+  <section aria-labelledby="tech-h">
+    <div class="section-label" aria-hidden="true">06 — Tech Stack</div>
+    <h2 id="tech-h">Tools Used</h2>
+    <div class="tech-grid">
+      <div class="tech-item"><span class="tname">SAP S/4HANA 2023</span><span class="tpurpose">Main ERP — Sandbox Environment</span></div>
+      <div class="tech-item"><span class="tname">SAP MM Module</span><span class="tpurpose">Core P2P process driver</span></div>
+      <div class="tech-item"><span class="tname">SAP FI Integration</span><span class="tpurpose">Payables, GR/IR, payments</span></div>
+      <div class="tech-item"><span class="tname">SAP CO Integration</span><span class="tpurpose">Cost centre assignments</span></div>
+      <div class="tech-item"><span class="tname">SAP Fiori Launchpad</span><span class="tpurpose">Browser-based transaction UI</span></div>
+      <div class="tech-item"><span class="tname">SAP GUI 7.70</span><span class="tpurpose">Desktop transaction client</span></div>
+      <div class="tech-item"><span class="tname">Purchasing Info Record</span><span class="tpurpose">Vendor pricing and GST storage</span></div>
+      <div class="tech-item"><span class="tname">TAXIN Procedure</span><span class="tpurpose">India GST tax configuration</span></div>
+    </div>
+  </section>
+
+  <!-- FUTURE -->
+  <section aria-labelledby="future-h">
+    <div class="section-label" aria-hidden="true">07 — Future Scope</div>
+    <h2 id="future-h">What's Next</h2>
+    <div class="future-list">
+      <div class="future-item"><span class="fi-num" aria-hidden="true">F-01</span><div><h4>SAP Ariba Integration</h4><p>Online RFQs, digital contracts, and supplier scorecards via Ariba Network.</p></div></div>
+      <div class="future-item"><span class="fi-num" aria-hidden="true">F-02</span><div><h4>Invoice Scanning (OpenText VIM)</h4><p>Auto-read vendor bills and trigger 3-way match without manual MIRO entry.</p></div></div>
+      <div class="future-item"><span class="fi-num" aria-hidden="true">F-03</span><div><h4>EDI / IDOC Integration</h4><p>POs and GRs flow directly between TechNova and vendors — zero manual steps.</p></div></div>
+      <div class="future-item"><span class="fi-num" aria-hidden="true">F-04</span><div><h4>F110 Automatic Payment Program</h4><p>Batch and schedule vendor payments by due date instead of running F-53 manually.</p></div></div>
+      <div class="future-item"><span class="fi-num" aria-hidden="true">F-05</span><div><h4>SAP Analytics Cloud</h4><p>Live spend dashboards by vendor, category, and plant — data-driven procurement.</p></div></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="left"><b>Krish Kumar</b> · Roll No. 2305705<br>KIIT Deemed to be University · Data Engineering 2025–26</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><span class="badge">SAP MM</span><span class="badge">S/4HANA 2023</span><span class="badge">CAPSTONE 2026</span></div>
+  </footer>
+
+  <script>
+    const state = { selectedVendor: null, grQty: 100 };
+
+    // Theme
+    const themeBtn = document.getElementById('themeToggle');
+    let isDark = true;
+    themeBtn.addEventListener('click', () => {
+      isDark = !isDark;
+      document.documentElement.setAttribute('data-theme', isDark ? '' : 'light');
+      themeBtn.querySelector('#themeLabel').textContent = isDark ? 'Light' : 'Dark';
+      themeBtn.querySelector('span[aria-hidden]').textContent = isDark ? '☀️' : '🌙';
+      themeBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+      announce(isDark ? 'Dark theme active' : 'Light theme active');
+    });
+
+    function announce(msg) {
+      const r = document.getElementById('live-region');
+      r.textContent = '';
+      setTimeout(() => r.textContent = msg, 60);
+    }
+
+    function toggleStep(el) {
+      const wasActive = el.classList.contains('active');
+      document.querySelectorAll('.step').forEach(s => { s.classList.remove('active'); s.setAttribute('aria-expanded','false'); });
+      if (!wasActive) { el.classList.add('active'); el.setAttribute('aria-expanded','true'); announce(el.querySelector('.step-name').textContent + ' details expanded'); }
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.sim-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+      document.querySelectorAll('.sim-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.getElementById('tab-' + id).setAttribute('aria-selected','true');
+      document.getElementById('panel-' + id).classList.add('active');
+      if (id === 'miro') { state.grQty = parseInt(document.getElementById('gr-qty').value) || 100; document.getElementById('match-gr-qty').textContent = state.grQty + ' EA'; runMatch(); }
+    }
+
+    function submitPR() {
+      const mat = document.getElementById('pr-material').value.trim();
+      const qty = parseInt(document.getElementById('pr-qty').value);
+      const cc = document.getElementById('pr-costctr').value.trim();
+      const desc = document.getElementById('pr-desc').value.trim();
+      const date = document.getElementById('pr-date').value;
+      if (!mat || !qty || qty < 1 || !cc || !desc || !date) { showResult('pr','error','❌','Validation Error','Please fill all required fields before posting the PR.'); return; }
+      const prNum = '10001' + Math.floor(Math.random()*90000+10000);
+      markTabDone('pr');
+      showResult('pr','success','✓','PR Posted Successfully', 'PR Document <strong>' + prNum + '</strong> created. Material: ' + mat + ', Qty: ' + qty + ' EA, Cost Centre: ' + cc + '. Purchasing Group PG1 notified.');
+      announce('Purchase Requisition ' + prNum + ' posted successfully.');
+    }
+
+    function selectVendor(code) {
+      state.selectedVendor = code;
+      ['V001','V002','V003'].forEach(v => { const c = document.getElementById('vc-' + v.toLowerCase()); c.classList.remove('selected'); c.setAttribute('aria-pressed','false'); });
+      const card = document.getElementById('vc-' + code.toLowerCase());
+      card.classList.add('selected'); card.setAttribute('aria-pressed','true');
+      const names = {V001:'NetCore Supplies',V002:'TechLink Corp',V003:'GlobalNet Ltd'};
+      announce(names[code] + ' selected as vendor');
+    }
+
+    function submitRFQ() {
+      if (!state.selectedVendor) { showResult('rfq','error','❌','No Vendor Selected','Please select a vendor from the comparison cards above.'); return; }
+      markTabDone('rfq');
+      const names = {V001:'NetCore Supplies (₹8,500/unit · 7 days)',V002:'TechLink Corp (₹8,750/unit · 10 days)',V003:'GlobalNet Ltd (₹9,000/unit · 12 days)'};
+      if (state.selectedVendor === 'V001') { showResult('rfq','success','✓','Optimal Vendor Accepted','V001 — NetCore Supplies accepted. Best price and fastest delivery. Proceed to create the PO.'); }
+      else { showResult('rfq','warning','⚠️','Sub-Optimal Selection',names[state.selectedVendor] + ' accepted. Note: V001 offered better pricing. You can still proceed.'); }
+      announce('Vendor quotation accepted. Proceed to Purchase Order.');
+    }
+
+    function calcPO() {
+      const qty = parseInt(document.getElementById('po-qty').value) || 0;
+      const price = parseFloat(document.getElementById('po-price').value) || 0;
+      const base = qty * price, tax = base * 0.18, total = base + tax;
+      document.getElementById('po-qty-d').textContent = qty.toLocaleString('en-IN');
+      document.getElementById('po-price-d').textContent = price.toLocaleString('en-IN');
+      document.getElementById('po-base').textContent = '₹' + base.toLocaleString('en-IN');
+      document.getElementById('po-tax').textContent = '₹' + Math.round(tax).toLocaleString('en-IN');
+      document.getElementById('po-total').textContent = '₹' + Math.round(total).toLocaleString('en-IN');
+      document.getElementById('po-release-warn').style.display = total > 500000 ? 'block' : 'none';
+    }
+
+    function submitPO() {
+      const qty = parseInt(document.getElementById('po-qty').value);
+      const price = parseFloat(document.getElementById('po-price').value);
+      const date = document.getElementById('po-deldate').value;
+      if (!qty || !price || !date) { showResult('po','error','❌','Validation Error','Please fill Quantity, Price, and Delivery Date.'); return; }
+      const total = qty * price * 1.18;
+      const poNum = '45000' + Math.floor(Math.random()*90000+10000);
+      markTabDone('po');
+      const rel = total > 500000;
+      showResult('po','success','✓','PO Created','PO Document <strong>' + poNum + '</strong> created. Total ₹' + Math.round(total).toLocaleString('en-IN') + ' (incl. 18% GST).' + (rel ? ' <br>⚠️ Release pending — manager approval required.' : ''));
+      announce('Purchase Order ' + poNum + ' created.' + (rel ? ' Release approval required.' : ''));
+    }
+
+    function checkGRQty() {
+      const qty = parseInt(document.getElementById('gr-qty').value) || 0;
+      document.getElementById('gr-short-warn').style.display = (qty < 100 && qty > 0) ? 'block' : 'none';
+    }
+
+    function submitGR() {
+      const qty = parseInt(document.getElementById('gr-qty').value);
+      const date = document.getElementById('gr-date').value;
+      if (!qty || qty < 1 || !date) { showResult('gr','error','❌','Validation Error','Please enter Received Quantity and Posting Date.'); return; }
+      if (qty > 100) { showResult('gr','error','❌','Quantity Exceeds PO','GR quantity ' + qty + ' exceeds PO quantity of 100. Please check delivery.'); return; }
+      const grNum = '50000' + Math.floor(Math.random()*90000+10000);
+      state.grQty = qty; markTabDone('gr');
+      const partial = qty < 100;
+      showResult('gr','success','✓','Goods Receipt Posted' + (partial?' (Partial)':''), 'GR Document <strong>' + grNum + '</strong> posted. ' + qty + ' EA received at PL01/SL01.' + (partial?' Remaining ' + (100-qty) + ' EA open on PO.':'') + '<br>FI: DR Inventory ₹' + (qty*8500).toLocaleString('en-IN') + ' | CR GR/IR ₹' + (qty*8500).toLocaleString('en-IN'));
+      announce('Goods receipt ' + grNum + ' posted. ' + qty + ' units received.');
+    }
+
+    function runMatch() {
+      const invQty = parseInt(document.getElementById('miro-qty').value) || 0;
+      const invPrice = parseFloat(document.getElementById('miro-price').value) || 0;
+      const grQ = state.grQty || 100;
+      const base = invQty * invPrice, gst = base * 0.18, total = base + gst;
+      document.getElementById('miro-gst').value = Math.round(gst);
+      document.getElementById('miro-total').value = Math.round(total);
+      document.getElementById('match-gr-qty').textContent = grQ + ' EA';
+      document.getElementById('match-inv-qty').textContent = invQty + ' EA';
+      document.getElementById('match-inv-price').textContent = '₹' + invPrice.toLocaleString('en-IN');
+      document.getElementById('match-inv-total').textContent = '₹' + Math.round(total).toLocaleString('en-IN');
+      setMatch('match-qty-s', invQty === grQ);
+      setMatch('match-price-s', invPrice === 8500);
+      setMatch('match-total-s', Math.abs(total - 1003000) < 1);
+    }
+
+    function setMatch(id, ok) {
+      const el = document.getElementById(id);
+      el.textContent = ok ? '✓ OK' : '✗ MISMATCH';
+      el.className = ok ? 'match-ok' : 'match-fail';
+    }
+
+    function submitMIRO() {
+      const invNo = document.getElementById('miro-invno').value.trim();
+      const invDate = document.getElementById('miro-invdate').value;
+      const invQty = parseInt(document.getElementById('miro-qty').value);
+      const invPrice = parseFloat(document.getElementById('miro-price').value);
+      if (!invNo || !invDate || !invQty || !invPrice) { showResult('miro','error','❌','Validation Error','Please fill Invoice Number, Date, Quantity, and Price.'); return; }
+      const grQ = state.grQty || 100;
+      if (invQty !== grQ || invPrice !== 8500) {
+        showResult('miro','error','❌','3-Way Match Failed — Invoice Blocked', (invQty !== grQ ? 'Quantity mismatch: Invoice ' + invQty + ' EA vs GR ' + grQ + ' EA. ' : '') + (invPrice !== 8500 ? 'Price mismatch: Invoice ₹' + invPrice + ' vs PO ₹8,500.' : '') + ' Invoice put on hold. Review required.');
+        announce('3-way match failed. Invoice blocked.'); return;
+      }
+      const docNum = '51000' + Math.floor(Math.random()*90000+10000); markTabDone('miro');
+      showResult('miro','success','✓','Invoice Verified and Posted','Invoice Doc <strong>' + docNum + '</strong> posted. 3-way match passed.<br>FI: DR GR/IR ₹8,50,000 | DR Input GST ₹1,53,000 | CR Vendor ₹10,03,000');
+      announce('Invoice ' + docNum + ' posted. 3-way match successful.');
+    }
+
+    function calcPayment() {
+      const amt = parseFloat(document.getElementById('pay-amount').value) || 0;
+      document.getElementById('pay-amt-d').textContent = '₹' + amt.toLocaleString('en-IN');
+      const bal = 1003000 - amt;
+      const balEl = document.getElementById('pay-balance');
+      balEl.textContent = '₹' + Math.abs(bal).toLocaleString('en-IN') + (bal > 0 ? ' (residual)' : bal < 0 ? ' (over-payment)' : '');
+      balEl.style.color = bal === 0 ? 'var(--success)' : 'var(--warning)';
+    }
+
+    function submitPayment() {
+      const amount = parseFloat(document.getElementById('pay-amount').value);
+      const date = document.getElementById('pay-date').value;
+      if (!amount || !date) { showResult('pay','error','❌','Validation Error','Please enter Payment Amount and Posting Date.'); return; }
+      const payDoc = 'KZ' + Math.floor(Math.random()*9000000+1000000); markTabDone('pay');
+      showResult('pay','success','✓','Payment Posted','Payment Doc <strong>' + payDoc + '</strong>. ₹' + amount.toLocaleString('en-IN') + ' to V001 (NetCore Supplies). Bank debited. Vendor payable cleared. Payment advice dispatched.');
+      document.getElementById('cycle-complete').style.display = 'block';
+      announce('Payment complete. P2P cycle finished successfully. All 6 steps done.');
+    }
+
+    function showResult(panel, type, icon, title, msg) {
+      const el = document.getElementById(panel + '-result');
+      el.className = 'result-banner show ' + type;
+      el.innerHTML = '<span class="icon" aria-hidden="true">' + icon + '</span><div><strong>' + title + '</strong><br>' + msg + '</div>';
+    }
+
+    function markTabDone(id) { const t = document.getElementById('tab-' + id); if (t) t.classList.add('done'); }
+
+    function resetPanel(id) {
+      const el = document.getElementById(id + '-result');
+      if (el) { el.className = 'result-banner'; el.innerHTML = ''; }
+      announce(id.toUpperCase() + ' form reset');
+    }
+
+    function resetAll() {
+      ['pr','rfq','po','gr','miro','pay'].forEach(id => {
+        resetPanel(id);
+        const t = document.getElementById('tab-' + id); if (t) t.classList.remove('done');
+      });
+      state.selectedVendor = null;
+      ['v001','v002','v003'].forEach(v => { const c = document.getElementById('vc-' + v); if (c) { c.classList.remove('selected'); c.setAttribute('aria-pressed','false'); } });
+      document.getElementById('cycle-complete').style.display = 'none';
+      switchTab('pr');
+      announce('All steps reset. Starting new P2P cycle from Step 1.');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().split('T')[0];
+      ['pr-date','po-deldate','gr-date','miro-invdate','pay-date'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
+      calcPO(); runMatch(); calcPayment();
+      document.querySelectorAll('.step').forEach((step, i) => {
+        step.style.opacity = '0'; step.style.transform = 'translateY(10px)';
+        setTimeout(() => { step.style.transition = 'opacity 0.35s, transform 0.35s'; step.style.opacity = '1'; step.style.transform = 'translateY(0)'; }, 80 + i * 70);
+      });
+    });
+  </script>
+</body>
+</html>
